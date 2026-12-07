@@ -1,0 +1,154 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #faf6f1;
+  color: #2b2b2b;
+}
+
+header {
+  background-color: #4b2e1e;
+  color: #ffffff;
+  padding: 16px;
+}
+
+nav {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+}
+
+nav a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+header img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  margin-top: 16px;
+}
+
+main {
+  padding: 16px;
+}
+
+section {
+  margin-bottom: 32px;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-btn {
+  background-color: #4b2e1e;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.menu-card {
+  background-color: #ffffff;
+  border: 1px solid #e0d5c7;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+}
+
+th,
+td {
+  border: 1px solid #e0d5c7;
+  padding: 10px;
+  text-align: left;
+}
+
+th {
+  background-color: #4b2e1e;
+  color: #ffffff;
+}
+
+form div {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+  max-width: 400px;
+}
+
+label {
+  margin-bottom: 4px;
+}
+
+input,
+select {
+  padding: 8px;
+  border: 1px solid #c9b8a5;
+  border-radius: 6px;
+}
+
+form button {
+  background-color: #4b2e1e;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#nameError,
+#itemError,
+#qtyError,
+#errorMsg {
+  color: #c0392b;
+  font-size: 14px;
+}
+
+#loadingMsg {
+  color: #7a5c45;
+}
+
+footer {
+  background-color: #4b2e1e;
+  color: #ffffff;
+  text-align: center;
+  padding: 16px;
+}
+
+@media (max-width: 768px) {
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  nav {
+    gap: 12px;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+  }
+}
