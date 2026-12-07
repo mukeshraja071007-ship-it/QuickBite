@@ -1,53 +1,38 @@
-const menuItems = [
-  {
-    id: 1,
-    name: "Cold Brew Espresso",
-    category: "Coffee",
-    price: 140,
-    available: true,
-  },
-  {
-    id: 2,
-    name: "Caramel Cappuccino",
-    category: "Coffee",
-    price: 180,
-    available: true,
-  },
-  {
-    id: 3,
-    name: "Crispy Cheese Nachos",
-    category: "Snacks",
-    price: 160,
-    available: true,
-  },
-  {
-    id: 4,
-    name: "Peri-Peri Fries",
-    category: "Snacks",
-    price: 120,
-    available: true,
-  },
-  {
-    id: 5,
-    name: "Grilled Paneer Wrap",
-    category: "Meals",
-    price: 220,
-    available: true,
-  },
-  {
-    id: 6,
-    name: "Smoky Chicken Bowl",
-    category: "Meals",
-    price: 260,
-    available: true,
-  },
-];
+let menuItems = [];
+const storageKey = "quickbiteOrders";
 
 const menuGrid = document.getElementById("menuGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const itemSelect = document.getElementById("itemSelect");
 const qtyInput = document.getElementById("qty");
 const billTotal = document.getElementById("billTotal");
+const loadingMsg = document.getElementById("loadingMsg");
+const errorMsg = document.getElementById("errorMsg");
+const orderForm = document.getElementById("orderForm");
+const nameInput = document.getElementById("custName");
+const nameError = document.getElementById("nameError");
+const itemError = document.getElementById("itemError");
+const qtyError = document.getElementById("qtyError");
+const orderList = document.getElementById("orderList");
+const clearOrders = document.getElementById("clearOrders");
+
+async function loadMenu() {
+  loadingMsg.hidden = false;
+  try {
+    const res = await fetch("./menu.json");
+    if (res.ok === false) {
+      throw new Error("Menu file could not be loaded");
+    }
+    menuItems = await res.json();
+    showMenu(menuItems);
+    fillSelect(menuItems);
+  } catch (error) {
+    errorMsg.textContent =
+      "Sorry, the menu could not be loaded. Please try again later.";
+  } finally {
+    loadingMsg.hidden = true;
+  }
+}
 
 function showMenu(list) {
   menuGrid.innerHTML = "";
@@ -109,5 +94,86 @@ function updateBill() {
 itemSelect.addEventListener("change", updateBill);
 qtyInput.addEventListener("input", updateBill);
 
-showMenu(menuItems);
-fillSelect(menuItems);
+function getOrders() {
+  const saved = localStorage.getItem(storageKey);
+  if (saved === null) {
+    return [];
+  } else {
+    return JSON.parse(saved);
+  }
+}
+
+function showOrders() {
+  const orders = getOrders();
+  orderList.innerHTML = "";
+  orders.forEach(function (order) {
+    const li = document.createElement("li");
+    li.textContent =
+      order.name +
+      " ordered " +
+      order.qty +
+      " x " +
+      order.item +
+      " = ₹" +
+      order.total +
+      " (" +
+      order.time +
+      ")";
+    orderList.appendChild(li);
+  });
+}
+
+orderForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const name = nameInput.value.trim();
+  const qty = Number(qtyInput.value.trim());
+  const selectedId = Number(itemSelect.value);
+  let isValid = true;
+
+  nameError.textContent = "";
+  itemError.textContent = "";
+  qtyError.textContent = "";
+
+  if (name.length < 3) {
+    nameError.textContent = "Name must be at least 3 characters";
+    isValid = false;
+  }
+
+  if (itemSelect.value === "") {
+    itemError.textContent = "Please select an item";
+    isValid = false;
+  }
+
+  if (qty < 1) {
+    qtyError.textContent = "Quantity must be at least 1";
+    isValid = false;
+  }
+
+  if (isValid === true) {
+    const found = menuItems.find(function (item) {
+      return item.id === selectedId;
+    });
+    const order = {
+      name: name,
+      item: found.name,
+      qty: qty,
+      total: calcTotal(found.price, qty),
+      time: new Date().toLocaleString(),
+    };
+    const orders = getOrders();
+    orders.push(order);
+    localStorage.setItem(storageKey, JSON.stringify(orders));
+    showOrders();
+    orderForm.reset();
+    billTotal.textContent = 0;
+  }
+});
+
+clearOrders.addEventListener("click", function () {
+  localStorage.removeItem(storageKey);
+  showOrders();
+});
+
+showOrders();
+loadMenu();
