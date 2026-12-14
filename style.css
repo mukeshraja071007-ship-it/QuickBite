@@ -1,3 +1,27 @@
+:root {
+  --bg: #faf6f1;
+  --text: #2b2b2b;
+  --brand: #4b2e1e;
+  --on-brand: #ffffff;
+  --card-bg: #ffffff;
+  --border: #e0d5c7;
+  --input-border: #c9b8a5;
+  --error: #c0392b;
+  --muted: #7a5c45;
+  --backdrop: rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] {
+  --bg: #1a1411;
+  --text: #f0e6dc;
+  --brand: #8a5a3c;
+  --card-bg: #2a211c;
+  --border: #4a3a30;
+  --input-border: #6b5646;
+  --error: #ff6b5a;
+  --muted: #c9a78c;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -5,13 +29,13 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #faf6f1;
-  color: #2b2b2b;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 header {
-  background-color: #4b2e1e;
-  color: #ffffff;
+  background-color: var(--brand);
+  color: var(--on-brand);
   padding: 16px;
 }
 
@@ -22,8 +46,18 @@ nav {
 }
 
 nav a {
-  color: #ffffff;
+  color: var(--on-brand);
   text-decoration: none;
+}
+
+.theme-btn {
+  background-color: var(--card-bg);
+  color: var(--text);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 12px;
 }
 
 header img {
@@ -47,9 +81,10 @@ section {
   margin-bottom: 16px;
 }
 
-.filter-btn {
-  background-color: #4b2e1e;
-  color: #ffffff;
+.filter-btn,
+form button {
+  background-color: var(--brand);
+  color: var(--on-brand);
   border: none;
   padding: 8px 16px;
   border-radius: 6px;
@@ -63,8 +98,8 @@ section {
 }
 
 .menu-card {
-  background-color: #ffffff;
-  border: 1px solid #e0d5c7;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
 }
@@ -72,19 +107,19 @@ section {
 table {
   width: 100%;
   border-collapse: collapse;
-  background-color: #ffffff;
+  background-color: var(--card-bg);
 }
 
 th,
 td {
-  border: 1px solid #e0d5c7;
+  border: 1px solid var(--border);
   padding: 10px;
   text-align: left;
 }
 
 th {
-  background-color: #4b2e1e;
-  color: #ffffff;
+  background-color: var(--brand);
+  color: var(--on-brand);
 }
 
 form div {
@@ -101,34 +136,44 @@ label {
 input,
 select {
   padding: 8px;
-  border: 1px solid #c9b8a5;
+  border: 1px solid var(--input-border);
   border-radius: 6px;
-}
-
-form button {
-  background-color: #4b2e1e;
-  color: #ffffff;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 6px;
-  cursor: pointer;
+  background-color: var(--card-bg);
+  color: var(--text);
 }
 
 #nameError,
 #itemError,
 #qtyError,
 #errorMsg {
-  color: #c0392b;
+  color: var(--error);
   font-size: 14px;
 }
 
 #loadingMsg {
-  color: #7a5c45;
+  color: var(--muted);
+}
+
+#orderList {
+  padding-left: 20px;
+}
+
+#orderList li {
+  margin-bottom: 8px;
+}
+
+#clearOrders {
+  background-color: var(--error);
+  color: var(--on-brand);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
 footer {
-  background-color: #4b2e1e;
-  color: #ffffff;
+  background-color: var(--brand);
+  color: var(--on-brand);
   text-align: center;
   padding: 16px;
 }
@@ -151,20 +196,4 @@ footer {
   .filters {
     flex-wrap: wrap;
   }
-}
-#orderList {
-  padding-left: 20px;
-}
-
-#orderList li {
-  margin-bottom: 8px;
-}
-
-#clearOrders {
-  background-color: #c0392b;
-  color: #ffffff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
 }
