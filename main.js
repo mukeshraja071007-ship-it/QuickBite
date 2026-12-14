@@ -6,6 +6,7 @@ import {
   clearSavedOrders,
   getTheme,
   saveTheme,
+  debounce,
 } from "./utils.js";
 import {
   showMenu,
@@ -19,8 +20,13 @@ import {
 } from "./ui.js";
 
 let menuItems = [];
+let currentCategory = "All";
+let searchText = "";
+let sortMode = "none";
 
-const filterButtons = document.querySelectorAll(".filter-btn");
+const menuSection = document.getElementById("menu");
+const searchInput = document.getElementById("searchInput");
+const sortSelect = document.getElementById("sortSelect");
 const itemSelect = document.getElementById("itemSelect");
 const qtyInput = document.getElementById("qty");
 const orderForm = document.getElementById("orderForm");
@@ -32,13 +38,33 @@ async function loadMenu() {
   setLoading(true);
   try {
     menuItems = await fetchMenu();
-    showMenu(menuItems);
+    applyFilters();
     fillSelect(menuItems);
   } catch (error) {
     showError("Sorry, the menu could not be loaded. Please try again later.");
   } finally {
     setLoading(false);
   }
+}
+
+function applyFilters() {
+  const filtered = menuItems.filter(function (item) {
+    const matchCategory =
+      currentCategory === "All" || item.category === currentCategory;
+    const matchSearch = item.name.toLowerCase().includes(searchText);
+    return matchCategory && matchSearch;
+  });
+  let result = filtered;
+  if (sortMode === "low") {
+    result = [...filtered].sort(function (a, b) {
+      return a.price - b.price;
+    });
+  } else if (sortMode === "high") {
+    result = [...filtered].sort(function (a, b) {
+      return b.price - a.price;
+    });
+  }
+  showMenu(result);
 }
 
 function updateBill() {
@@ -54,19 +80,36 @@ function updateBill() {
   }
 }
 
-filterButtons.forEach(function (button) {
-  button.addEventListener("click", function () {
-    const category = button.dataset.category;
-    if (category === "All") {
-      showMenu(menuItems);
-    } else {
-      showMenu(
-        menuItems.filter(function (item) {
-          return item.category === category;
-        }),
-      );
-    }
-  });
+function selectItem(id) {
+  itemSelect.value = id;
+  updateBill();
+  document.getElementById("order").scrollIntoView();
+}
+
+menuSection.addEventListener("click", function (event) {
+  const filterBtn = event.target.closest(".filter-btn");
+  if (filterBtn !== null) {
+    currentCategory = filterBtn.dataset.category;
+    applyFilters();
+    return;
+  }
+  const addBtn = event.target.closest(".add-btn");
+  if (addBtn !== null) {
+    selectItem(Number(addBtn.dataset.id));
+  }
+});
+
+searchInput.addEventListener(
+  "input",
+  debounce(function () {
+    searchText = searchInput.value.trim().toLowerCase();
+    applyFilters();
+  }, 300),
+);
+
+sortSelect.addEventListener("change", function () {
+  sortMode = sortSelect.value;
+  applyFilters();
 });
 
 itemSelect.addEventListener("change", updateBill);
