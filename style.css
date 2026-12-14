@@ -197,3 +197,13 @@ footer {
     flex-wrap: wrap;
   }
 }
+.details-link {
+  display: inline-block;
+  margin-left: 12px;
+  color: var(--muted);
+}
+
+.not-found {
+  color: var(--error);
+  font-weight: bold;
+}
