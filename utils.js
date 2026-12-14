@@ -32,3 +32,12 @@ export function getTheme() {
 export function saveTheme(theme) {
   localStorage.setItem(themeKey, theme);
 }
+export function debounce(fn, delay) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      fn(...args);
+    }, delay);
+  };
+}

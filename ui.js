@@ -10,20 +10,22 @@ const qtyError = document.getElementById("qtyError");
 const themeToggle = document.getElementById("themeToggle");
 
 export function showMenu(list) {
-  menuGrid.innerHTML = "";
-  list.forEach(function (item) {
-    const card = document.createElement("article");
-    card.className = "menu-card";
-    card.innerHTML =
-      "<h3>" +
-      item.name +
-      "</h3><p>" +
-      item.category +
-      "</p><p>₹" +
-      item.price +
-      "</p>";
-    menuGrid.appendChild(card);
-  });
+  if (list.length === 0) {
+    menuGrid.innerHTML = "<p>No items found</p>";
+    return;
+  }
+  menuGrid.innerHTML = list
+    .map(function ({ id, name, category, price }) {
+      return `
+            <article class="menu-card">
+                <h3>${name}</h3>
+                <p>${category}</p>
+                <p>₹${price}</p>
+                <button type="button" class="add-btn" data-id="${id}">Add to Order</button>
+            </article>
+        `;
+    })
+    .join("");
 }
 
 export function fillSelect(list) {
