@@ -206,4 +206,18 @@ footer {
 .not-found {
   color: var(--error);
   font-weight: bold;
+.toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.add-btn {
+  background-color: var(--brand);
+  color: var(--on-brand);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
 }
