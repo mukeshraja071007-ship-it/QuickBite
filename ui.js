@@ -1,0 +1,71 @@
+const menuGrid = document.getElementById("menuGrid");
+const itemSelect = document.getElementById("itemSelect");
+const billTotal = document.getElementById("billTotal");
+const loadingMsg = document.getElementById("loadingMsg");
+const errorMsg = document.getElementById("errorMsg");
+const orderList = document.getElementById("orderList");
+const nameError = document.getElementById("nameError");
+const itemError = document.getElementById("itemError");
+const qtyError = document.getElementById("qtyError");
+const themeToggle = document.getElementById("themeToggle");
+
+export function showMenu(list) {
+  menuGrid.innerHTML = "";
+  list.forEach(function (item) {
+    const card = document.createElement("article");
+    card.className = "menu-card";
+    card.innerHTML =
+      "<h3>" +
+      item.name +
+      "</h3><p>" +
+      item.category +
+      "</p><p>₹" +
+      item.price +
+      "</p>";
+    menuGrid.appendChild(card);
+  });
+}
+
+export function fillSelect(list) {
+  list.forEach(function (item) {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.name + " - ₹" + item.price;
+    itemSelect.appendChild(option);
+  });
+}
+
+export function showOrders(orders) {
+  orderList.innerHTML = orders
+    .map(function (order) {
+      return `<li>${order.name} ordered ${order.qty} x ${order.item} = ₹${order.total} (${order.time})</li>`;
+    })
+    .join("");
+}
+
+export function setLoading(isLoading) {
+  loadingMsg.hidden = isLoading === false;
+}
+
+export function showError(message) {
+  errorMsg.textContent = message;
+}
+
+export function setBill(amount) {
+  billTotal.textContent = amount;
+}
+
+export function showFormErrors(errors) {
+  nameError.textContent = errors.name;
+  itemError.textContent = errors.item;
+  qtyError.textContent = errors.qty;
+}
+
+export function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  if (theme === "dark") {
+    themeToggle.textContent = "Light Mode";
+  } else {
+    themeToggle.textContent = "Dark Mode";
+  }
+}
