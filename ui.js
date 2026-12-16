@@ -22,6 +22,7 @@ export function showMenu(list) {
                 <p>${category}</p>
                 <p>₹${price}</p>
                 <button type="button" class="add-btn" data-id="${id}">Add to Order</button>
+                                <a class="details-link" href="details.html?id=${id}">View Details</a>
             </article>
         `;
     })
