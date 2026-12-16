@@ -17,12 +17,16 @@ import {
   setBill,
   showFormErrors,
   applyTheme,
+  openModal,
+  closeModal,
+  showToast,
 } from "./ui.js";
 
 let menuItems = [];
 let currentCategory = "All";
 let searchText = "";
 let sortMode = "none";
+let pendingOrder = null;
 
 const menuSection = document.getElementById("menu");
 const searchInput = document.getElementById("searchInput");
@@ -33,6 +37,9 @@ const orderForm = document.getElementById("orderForm");
 const nameInput = document.getElementById("custName");
 const clearOrders = document.getElementById("clearOrders");
 const themeToggle = document.getElementById("themeToggle");
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalClose = document.getElementById("modalClose");
+const confirmBtn = document.getElementById("confirmBtn");
 
 async function loadMenu() {
   setLoading(true);
@@ -83,6 +90,7 @@ function updateBill() {
 function selectItem(id) {
   itemSelect.value = id;
   updateBill();
+  showToast("Added to cart!");
   document.getElementById("order").scrollIntoView();
 }
 
@@ -137,18 +145,45 @@ orderForm.addEventListener("submit", function (event) {
     const found = menuItems.find(function (item) {
       return item.id === selectedId;
     });
-    const orders = getOrders();
-    orders.push({
+    pendingOrder = {
       name: name,
       item: found.name,
       qty: qty,
       total: calcTotal(found.price, qty),
       time: new Date().toLocaleString(),
-    });
-    saveOrders(orders);
-    showOrders(getOrders());
-    orderForm.reset();
-    setBill(0);
+    };
+    openModal(
+      `${name}, confirm ${qty} x ${found.name} for ₹${pendingOrder.total}?`,
+    );
+  }
+});
+
+confirmBtn.addEventListener("click", function () {
+  if (pendingOrder === null) {
+    return;
+  }
+  const orders = getOrders();
+  orders.push(pendingOrder);
+  saveOrders(orders);
+  showOrders(getOrders());
+  pendingOrder = null;
+  orderForm.reset();
+  setBill(0);
+  closeModal();
+  showToast("Order placed!");
+});
+
+modalClose.addEventListener("click", closeModal);
+
+modalBackdrop.addEventListener("click", function (event) {
+  if (event.target === modalBackdrop) {
+    closeModal();
+  }
+});
+
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") {
+    closeModal();
   }
 });
 

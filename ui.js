@@ -72,3 +72,26 @@ export function applyTheme(theme) {
     themeToggle.textContent = "Dark Mode";
   }
 }
+
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalText = document.getElementById("modalText");
+const toast = document.getElementById("toast");
+let toastTimer;
+
+export function openModal(message) {
+  modalText.textContent = message;
+  modalBackdrop.hidden = false;
+}
+
+export function closeModal() {
+  modalBackdrop.hidden = true;
+}
+
+export function showToast(message) {
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    toast.hidden = true;
+  }, 3000);
+}

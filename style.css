@@ -223,3 +223,61 @@ footer {
   color: var(--error);
   font-weight: bold;
 }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal {
+  position: relative;
+  background-color: var(--card-bg);
+  color: var(--text);
+  padding: 24px;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 360px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.confirm-btn {
+  background-color: var(--brand);
+  color: var(--on-brand);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background-color: var(--brand);
+  color: var(--on-brand);
+  padding: 12px 20px;
+  border-radius: 6px;
+  z-index: 20;
+}
+
+.toast[hidden] {
+  display: none;
+}
