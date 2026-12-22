@@ -281,3 +281,100 @@ footer {
 .toast[hidden] {
   display: none;
 }
+
+/* ===== QuickBite Authentication Page ===== */
+
+body:has(#login-form) {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #201510, #493020);
+  color: #f8eee5;
+}
+
+body:has(#login-form) header {
+  text-align: center;
+  padding: 35px 20px 15px;
+}
+
+body:has(#login-form) header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 5px;
+}
+
+body:has(#login-form) header p {
+  color: #d9b99c;
+}
+
+body:has(#login-form) main {
+  width: min(90%, 480px);
+  margin: 25px auto;
+}
+
+body:has(#login-form) main > section {
+  background: #fffaf5;
+  color: #352318;
+  padding: 25px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+body:has(#login-form) section h2 {
+  margin-top: 0;
+  color: #754321;
+}
+
+body:has(#login-form) section p {
+  color: #766456;
+}
+
+body:has(#login-form) form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body:has(#login-form) form div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body:has(#login-form) input {
+  padding: 12px;
+  border: 1px solid #d8c6b6;
+  border-radius: 7px;
+  font: inherit;
+  width: 100%;
+}
+
+body:has(#login-form) input:focus {
+  outline: 2px solid #a56838;
+  border-color: #a56838;
+}
+
+body:has(#login-form) button {
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  background: #8b542f;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+body:has(#login-form) button:hover {
+  background: #63391f;
+}
+
+body:has(#login-form) #auth-message {
+  text-align: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+body:has(#login-form) footer {
+  text-align: center;
+  padding: 15px;
+  color: #d9b99c;
+}
