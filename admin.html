@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickBite Admin Panel</title>
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+
+  <body class="admin-page">
+    <header>
+      <h1>QuickBite Admin Panel</h1>
+      <p>Manage orders and menu items</p>
+    </header>
+
+    <main>
+      <section>
+        <h2>Order Management</h2>
+
+        <input
+          type="search"
+          id="orderSearch"
+          placeholder="Search customer name..."
+        />
+
+        <select id="statusFilter">
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Preparing">Preparing</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+
+        <div id="ordersContainer"></div>
+
+        <p id="pageInfo">Page 1 of 1</p>
+
+        <button id="prevPage" type="button">Previous</button>
+        <button id="nextPage" type="button">Next</button>
+        <button id="exportOrders" type="button">Export CSV</button>
+      </section>
+
+      <section>
+        <h2>Catalog Management</h2>
+        <div id="catalogContainer"></div>
+      </section>
+    </main>
+
+    <script type="module" src="js/admin.js"></script>
+  </body>
+</html>
