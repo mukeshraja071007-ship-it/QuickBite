@@ -82,8 +82,10 @@
           </tbody>
         </table>
       </section>
+
       <section id="order">
-        <h2>Pickup Order</h2>
+        <h2>Shopping Cart</h2>
+
         <form id="orderForm" novalidate>
           <div>
             <label for="custName">Customer Name</label>
@@ -96,24 +98,16 @@
             <span id="nameError"></span>
           </div>
 
-          <div>
-            <label for="itemSelect">Item</label>
-            <select id="itemSelect" name="itemSelect">
-              <option value="">Select an item</option>
-            </select>
-            <span id="itemError"></span>
-          </div>
-
-          <div>
-            <label for="qty">Quantity</label>
-            <input type="number" id="qty" name="qty" value="1" />
-            <span id="qtyError"></span>
+          <h3>Your Items</h3>
+          <div id="cartItems">
+            <p>Your cart is empty.</p>
           </div>
 
           <p>Estimated Total: ₹<span id="billTotal">0</span></p>
 
-          <button type="submit">Place Order</button>
+          <button type="submit" id="placeOrderBtn">Place Order</button>
         </form>
+
         <h3>Recent Orders</h3>
         <ul id="orderList"></ul>
         <button type="button" id="clearOrders">Clear Orders</button>
