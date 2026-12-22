@@ -1,24 +1,11 @@
 import { requireAuth, supabase } from "./supabaseClient.js";
 import { fetchMenu } from "./api.js";
-
-import {
-  calcTotal,
-  getOrders,
-  saveOrders,
-  clearSavedOrders,
-  getTheme,
-  saveTheme,
-  debounce,
-} from "./utils.js";
-
+import { getTheme, saveTheme, debounce } from "./utils.js";
 import {
   showMenu,
-  fillSelect,
   showOrders,
   setLoading,
   showError,
-  setBill,
-  showFormErrors,
   applyTheme,
   openModal,
   closeModal,
@@ -26,6 +13,7 @@ import {
 } from "./ui.js";
 
 let menuItems = [];
+let cart = [];
 let currentCategory = "All";
 let searchText = "";
 let sortMode = "none";
@@ -34,9 +22,7 @@ let pendingOrder = null;
 async function initializeApp() {
   const authenticated = await requireAuth();
 
-  if (!authenticated) {
-    return;
-  }
+  if (!authenticated) return;
 
   startApp();
 }
@@ -45,16 +31,17 @@ function startApp() {
   const menuSection = document.getElementById("menu");
   const searchInput = document.getElementById("searchInput");
   const sortSelect = document.getElementById("sortSelect");
-  const itemSelect = document.getElementById("itemSelect");
-  const qtyInput = document.getElementById("qty");
   const orderForm = document.getElementById("orderForm");
   const nameInput = document.getElementById("custName");
+  const cartItems = document.getElementById("cartItems");
+  const billTotal = document.getElementById("billTotal");
   const clearOrders = document.getElementById("clearOrders");
   const themeToggle = document.getElementById("themeToggle");
   const logoutBtn = document.getElementById("logoutBtn");
   const modalBackdrop = document.getElementById("modalBackdrop");
   const modalClose = document.getElementById("modalClose");
   const confirmBtn = document.getElementById("confirmBtn");
+  const placeOrderBtn = document.getElementById("placeOrderBtn");
 
   logoutBtn.addEventListener("click", async function () {
     logoutBtn.disabled = true;
@@ -76,7 +63,6 @@ function startApp() {
     try {
       menuItems = await fetchMenu();
       applyFilters();
-      fillSelect(menuItems);
     } catch (error) {
       showError("Sorry, the menu could not be loaded. Please try again later.");
     } finally {
@@ -97,44 +83,130 @@ function startApp() {
     let result = filtered;
 
     if (sortMode === "low") {
-      result = [...filtered].sort(function (a, b) {
-        return a.price - b.price;
-      });
+      result = [...filtered].sort((a, b) => a.price - b.price);
     } else if (sortMode === "high") {
-      result = [...filtered].sort(function (a, b) {
-        return b.price - a.price;
-      });
+      result = [...filtered].sort((a, b) => b.price - a.price);
     }
 
     showMenu(result);
   }
 
-  function updateBill() {
-    const selectedId = Number(itemSelect.value);
-    const qty = Number(qtyInput.value);
+  function calculateCartTotal() {
+    return cart.reduce(function (total, item) {
+      return total + item.price * item.quantity;
+    }, 0);
+  }
 
-    const found = menuItems.find(function (item) {
-      return item.id === selectedId;
+  function renderCart() {
+    cartItems.replaceChildren();
+
+    if (cart.length === 0) {
+      const emptyMessage = document.createElement("p");
+      emptyMessage.textContent = "Your cart is empty.";
+      cartItems.appendChild(emptyMessage);
+    }
+
+    cart.forEach(function (item) {
+      const row = document.createElement("div");
+      const name = document.createElement("span");
+      const quantity = document.createElement("span");
+      const subtotal = document.createElement("span");
+      const decrease = document.createElement("button");
+      const increase = document.createElement("button");
+      const remove = document.createElement("button");
+
+      name.textContent = item.name;
+      quantity.textContent = ` Quantity: ${item.quantity} `;
+      subtotal.textContent = ` Subtotal: ₹${item.price * item.quantity} `;
+
+      decrease.type = "button";
+      decrease.textContent = "-";
+      decrease.dataset.action = "decrease";
+      decrease.dataset.id = item.id;
+
+      increase.type = "button";
+      increase.textContent = "+";
+      increase.dataset.action = "increase";
+      increase.dataset.id = item.id;
+
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.dataset.action = "remove";
+      remove.dataset.id = item.id;
+
+      row.append(name, decrease, quantity, increase, subtotal, remove);
+      cartItems.appendChild(row);
     });
 
-    if (found === undefined || qty < 1) {
-      setBill(0);
-    } else {
-      setBill(calcTotal(found.price, qty));
-    }
+    billTotal.textContent = calculateCartTotal().toFixed(2);
   }
 
-  function selectItem(id) {
-    itemSelect.value = id;
-    updateBill();
+  function addToCart(id) {
+    const item = menuItems.find(function (product) {
+      return product.id === id;
+    });
+
+    if (!item || !item.available) {
+      showToast("This item is currently unavailable.");
+      return;
+    }
+
+    const existing = cart.find(function (product) {
+      return product.id === id;
+    });
+
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: 1,
+      });
+    }
+
+    renderCart();
     showToast("Added to cart!");
-    document.getElementById("order").scrollIntoView();
   }
+
+  cartItems.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const id = Number(button.dataset.id);
+    const action = button.dataset.action;
+
+    const item = cart.find(function (product) {
+      return product.id === id;
+    });
+
+    if (!item) return;
+
+    if (action === "increase") {
+      item.quantity += 1;
+    } else if (action === "decrease") {
+      item.quantity -= 1;
+
+      if (item.quantity <= 0) {
+        cart = cart.filter(function (product) {
+          return product.id !== id;
+        });
+      }
+    } else if (action === "remove") {
+      cart = cart.filter(function (product) {
+        return product.id !== id;
+      });
+    }
+
+    renderCart();
+  });
 
   menuSection.addEventListener("click", function (event) {
     const filterBtn = event.target.closest(".filter-btn");
 
-    if (filterBtn !== null) {
+    if (filterBtn) {
       currentCategory = filterBtn.dataset.category;
       applyFilters();
       return;
@@ -142,8 +214,9 @@ function startApp() {
 
     const addBtn = event.target.closest(".add-btn");
 
-    if (addBtn !== null) {
-      selectItem(Number(addBtn.dataset.id));
+    if (addBtn) {
+      addToCart(Number(addBtn.dataset.id));
+      document.getElementById("order").scrollIntoView();
     }
   });
 
@@ -160,109 +233,154 @@ function startApp() {
     applyFilters();
   });
 
-  itemSelect.addEventListener("change", updateBill);
-  qtyInput.addEventListener("input", updateBill);
-
   orderForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const name = nameInput.value.trim();
-    const qty = Number(qtyInput.value.trim());
-    const selectedId = Number(itemSelect.value);
+    const nameError = document.getElementById("nameError");
 
-    const errors = { name: "", item: "", qty: "" };
+    nameError.textContent = "";
 
     if (name.length < 3) {
-      errors.name = "Name must be at least 3 characters";
-    }
-
-    if (itemSelect.value === "") {
-      errors.item = "Please select an item";
-    }
-
-    if (qty < 1) {
-      errors.qty = "Quantity must be at least 1";
-    }
-
-    showFormErrors(errors);
-
-    if (errors.name === "" && errors.item === "" && errors.qty === "") {
-      const found = menuItems.find(function (item) {
-        return item.id === selectedId;
-      });
-
-      if (!found) {
-        showToast("Please select a valid item.");
-        return;
-      }
-
-      pendingOrder = {
-        name: name,
-        item: found.name,
-        qty: qty,
-        total: calcTotal(found.price, qty),
-        time: new Date().toLocaleString(),
-      };
-
-      openModal(
-        `${name}, confirm ${qty} x ${found.name} for ₹${pendingOrder.total}?`,
-      );
-    }
-  });
-
-  confirmBtn.addEventListener("click", function () {
-    if (pendingOrder === null) {
+      nameError.textContent = "Name must be at least 3 characters.";
       return;
     }
 
-    const orders = getOrders();
+    if (cart.length === 0) {
+      showToast("Please add items to your cart.");
+      return;
+    }
 
-    orders.push(pendingOrder);
-    saveOrders(orders);
+    pendingOrder = {
+      name: name,
+      items: cart.map(function (item) {
+        return { ...item };
+      }),
+      total: calculateCartTotal(),
+    };
 
-    showOrders(getOrders());
+    const summary = pendingOrder.items
+      .map(function (item) {
+        return `${item.quantity} x ${item.name}`;
+      })
+      .join(", ");
 
-    pendingOrder = null;
-    orderForm.reset();
-
-    setBill(0);
-    closeModal();
-    showToast("Order placed!");
+    openModal(
+      `${name}, confirm ${summary} for ₹${pendingOrder.total.toFixed(2)}?`,
+    );
   });
 
-  modalClose.addEventListener("click", closeModal);
+  async function saveOrder() {
+    if (pendingOrder === null || placeOrderBtn.disabled) return;
+
+    placeOrderBtn.disabled = true;
+    confirmBtn.disabled = true;
+
+    try {
+      if (!navigator.onLine) {
+        throw new Error("You are offline. Please check your connection.");
+      }
+
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !userData.user) {
+        throw new Error("Please log in again.");
+      }
+
+      const { data: orderId, error: orderError } = await supabase.rpc(
+        "place_order",
+        {
+          p_customer_name: pendingOrder.name,
+          p_items: pendingOrder.items.map(function (item) {
+            return {
+              id: item.id,
+              quantity: item.quantity,
+            };
+          }),
+        },
+      );
+
+      if (orderError) throw orderError;
+
+      cart = [];
+      pendingOrder = null;
+      renderCart();
+      orderForm.reset();
+      closeModal();
+
+      showToast("Order placed successfully!");
+      await loadRecentOrders();
+    } catch (error) {
+      showToast(error.message || "Could not place your order.");
+    } finally {
+      placeOrderBtn.disabled = false;
+      confirmBtn.disabled = false;
+    }
+  }
+
+  async function loadRecentOrders() {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, customer_name, total, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (error) {
+      showToast("Could not load recent orders.");
+      return;
+    }
+
+    showOrders(
+      data.map(function (order) {
+        return {
+          name: order.customer_name,
+          item: `Order #${order.id}`,
+          qty: 1,
+          total: Number(order.total),
+          time: new Date(order.created_at).toLocaleString(),
+        };
+      }),
+    );
+  }
+
+  confirmBtn.addEventListener("click", saveOrder);
+
+  modalClose.addEventListener("click", function () {
+    pendingOrder = null;
+    closeModal();
+  });
 
   modalBackdrop.addEventListener("click", function (event) {
     if (event.target === modalBackdrop) {
+      pendingOrder = null;
       closeModal();
     }
   });
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
+      pendingOrder = null;
       closeModal();
     }
   });
 
   clearOrders.addEventListener("click", function () {
-    clearSavedOrders();
-    showOrders(getOrders());
+    showToast("Order history cannot be deleted from this page.");
   });
 
   themeToggle.addEventListener("click", function () {
-    let next = "dark";
-
-    if (document.documentElement.getAttribute("data-theme") === "dark") {
-      next = "light";
-    }
+    const current = document.documentElement.getAttribute("data-theme");
+    const next = current === "dark" ? "light" : "dark";
 
     applyTheme(next);
     saveTheme(next);
   });
 
   applyTheme(getTheme());
-  showOrders(getOrders());
+  renderCart();
   loadMenu();
+  loadRecentOrders();
 }
 
 initializeApp();
