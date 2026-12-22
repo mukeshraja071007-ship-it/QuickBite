@@ -303,14 +303,19 @@ function startApp() {
 
       if (orderError) throw orderError;
 
+      if (!orderId) {
+        throw new Error(
+          "Order was placed, but its receipt ID was not returned.",
+        );
+      }
+
       cart = [];
       pendingOrder = null;
       renderCart();
       orderForm.reset();
       closeModal();
 
-      showToast("Order placed successfully!");
-      await loadRecentOrders();
+      window.location.href = `receipt.html?orderId=${encodeURIComponent(orderId)}`;
     } catch (error) {
       showToast(error.message || "Could not place your order.");
     } finally {
