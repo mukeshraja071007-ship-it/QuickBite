@@ -1,4 +1,16 @@
 import { supabase, requireAdmin } from "./supabaseClient.js";
+const logoutButton = document.getElementById("adminLogout");
+
+logoutButton.addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  window.location.replace("index.html");
+});
 
 const PAGE_SIZE = 10;
 
