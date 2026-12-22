@@ -23,3 +23,34 @@ export async function requireAuth() {
 
   return true;
 }
+
+// Protect admin pages
+export async function requireAdmin() {
+  const authenticated = await requireAuth();
+
+  if (!authenticated) return false;
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+
+  if (userError || !userData.user) {
+    window.location.replace("login.html");
+    return false;
+  }
+
+  const { data: admin, error: adminError } = await supabase
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) {
+    console.log("Admin lookup error:", adminError);
+    console.log("Logged-in user UID:", userData.user.id);
+    console.log("Admin record:", admin);
+
+    alert("Admin access failed. Check the browser console.");
+    return false;
+  }
+
+  return true;
+}
